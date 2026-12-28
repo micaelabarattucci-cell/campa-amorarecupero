@@ -87,6 +87,9 @@
     .activity-tabs{display:flex;gap:10px;flex-wrap:wrap;margin:4px 0 18px}
     .tab-btn{background:#e7eef3;color:var(--blue);padding:12px 18px;border:2px solid transparent}
     .tab-btn.active{background:var(--blue);color:#fff;border-color:var(--orange)}
+    .worked-example{border:1.5px solid #ffb27a;background:#fff8f1;box-shadow:0 3px 0 rgba(255,107,0,.10)}
+    .worked-example p{margin-top:9px;color:#263b4a}
+    .example-tag{display:inline-flex;align-items:center;border-radius:999px;padding:5px 8px;background:#ffe4d1;color:#a74600;font:800 9px Montserrat,sans-serif;letter-spacing:.045em}
     .challenge-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
     .challenge-card{background:#fff;border:1px solid #e2e7eb;border-top:6px solid var(--orange);border-radius:15px;padding:16px;box-shadow:0 5px 0 rgba(0,56,101,.05);min-width:0}
     .challenge-card:nth-child(2){border-top-color:var(--sky)}
@@ -186,11 +189,27 @@
     const el=$("notice"); el.textContent=message; el.style.display="block";
     el.style.background=isError?"#fff0ef":"#fff4e9"; el.style.color=isError?"#a12b24":"#9a4300";
   };
+  const workedExample = {
+    objeciones: "«Ahora no puedo pagar».",
+    preguntas: "Puede que no pueda afrontar el importe completo en este momento. También puede tener otras prioridades económicas, no conocer las alternativas disponibles o necesitar organizar el pago. Son hipótesis: no debemos dar ninguna por cierta sin consultar.",
+    rebates: "• ¿La dificultad está en afrontar el importe completo o en el momento en que necesitás realizar el pago?\\n• ¿Te serviría que revisemos juntos las alternativas disponibles para regularizar?",
+    tips: "«Entiendo. Podemos revisar qué alternativa se ajusta mejor a tu situación. Si estás incluido en la acción de recupero, podemos calcular el descuento del 20% sobre tu deuda y mostrarte cuánto quedaría para regularizar. Después revisamos las opciones habilitadas para avanzar»."
+  };
+  function appendWorkedExample(target,category){
+    const card=document.createElement("article");card.className="post worked-example";
+    const tag=document.createElement("div");tag.className="example-tag";tag.textContent="✦ EJEMPLO · CASO TRABAJADO";
+    const body=document.createElement("p");body.textContent=workedExample[category];
+    card.append(tag,body);target.append(card);
+  }
   function render(){
     categories.forEach(category=>{
       const target=$(category); if(!target)return; target.replaceChildren();
+      if(kitCategories.includes(category)) appendWorkedExample(target,category);
       const list=posts.filter(p=>p.category===category);
-      if(!list.length){const empty=document.createElement("div");empty.className="empty";empty.textContent=challengeCategories.includes(category)?"Todavía no hay propuestas. ¡Sumá la tuya!":"Todavía no hay aportes.";target.append(empty);return;}
+      if(!list.length){
+        if(challengeCategories.includes(category)){const empty=document.createElement("div");empty.className="empty";empty.textContent="Todavía no hay propuestas. ¡Sumá la tuya!";target.append(empty);}
+        return;
+      }
       list.forEach(post=>{
         const card=document.createElement("article");card.className="post"+(featured.has(post.id)?" featured":"");
         const body=document.createElement("p");body.textContent=post.content;
