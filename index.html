@@ -84,6 +84,22 @@
     .board-head h2{font:400 32px "Bebas Neue",sans-serif;letter-spacing:.04em}
     .tools button{font:800 11px Montserrat,sans-serif;text-transform:uppercase;letter-spacing:.03em}
     .columns{gap:14px}
+    .activity-tabs{display:flex;gap:10px;flex-wrap:wrap;margin:4px 0 18px}
+    .tab-btn{background:#e7eef3;color:var(--blue);padding:12px 18px;border:2px solid transparent}
+    .tab-btn.active{background:var(--blue);color:#fff;border-color:var(--orange)}
+    .challenge-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+    .challenge-card{background:#fff;border:1px solid #e2e7eb;border-top:6px solid var(--orange);border-radius:15px;padding:16px;box-shadow:0 5px 0 rgba(0,56,101,.05);min-width:0}
+    .challenge-card:nth-child(2){border-top-color:var(--sky)}
+    .challenge-card:nth-child(3){border-top-color:var(--blue)}
+    .challenge-card:nth-child(4){border-top-color:#77838d}
+    .challenge-heading{display:flex;align-items:center;gap:9px;color:var(--blue);font:800 13px Montserrat;margin-bottom:12px}
+    .challenge-heading span{display:grid;place-items:center;width:30px;height:30px;border-radius:8px;background:var(--orange);color:#fff;font:400 18px "Bebas Neue"}
+    .challenge-original{background:#f1f5f7;border-radius:10px;padding:13px;font-weight:800;color:var(--blue);line-height:1.5;margin-bottom:10px}
+    .challenge-card>p{font-size:13px;line-height:1.5;color:#526270;min-height:42px;margin:0 0 14px}
+    .challenge-card .post{margin-top:8px}
+    [hidden]{display:none!important}
+    @media(max-width:900px){.challenge-grid{grid-template-columns:1fr 1fr}}
+    @media(max-width:560px){.challenge-grid{grid-template-columns:1fr}.activity-tabs{display:grid;grid-template-columns:1fr}.tab-btn{width:100%}}
     .column{border-radius:13px;padding:13px;background:#fff;border:1px solid #e4e0d9;border-top:6px solid var(--blue);box-shadow:0 5px 0 rgba(0,56,101,.06)}
     .column:nth-child(2){border-top-color:var(--sky)}
     .column:nth-child(3){border-top-color:var(--orange)}
@@ -117,26 +133,38 @@
 <main class="wrap">
   <div class="status status-bar"><span class="dot" id="connectionDot"></span><span id="connectionText">Conectando al pizarrón…</span></div>
   <div class="notice" id="notice"></div>
+  <nav class="activity-tabs" aria-label="Actividades del pizarrón">
+    <button type="button" class="tab-btn active" data-tab="kit">01 · Construimos el Kit</button>
+    <button type="button" class="tab-btn" data-tab="challenge">02 · Mejorá este rebate</button>
+  </nav>
   <section class="panel composer">
-    <h2>Sumá tu aporte</h2>
-    <p>Elegí dónde encaja tu idea y compartila con el equipo. Podés participar en las cuatro categorías.</p>
+    <h2 id="composerTitle">Sumá tu aporte al Kit</h2>
+    <p id="composerDescription">Elegí dónde encaja tu idea y compartila con el equipo.</p>
     <form id="postForm" class="composer-grid">
       <div><label for="participant">Tu nombre o iniciales</label><input id="participant" maxlength="35" placeholder="Ej. Ana / AG" required></div>
-      <div><label for="category">¿Dónde lo sumamos?</label><select id="category" required><option value="objeciones">01 · Objeciones que escuchamos</option><option value="preguntas">02 · Qué puede haber detrás</option><option value="rebates">03 · Qué podemos preguntar</option><option value="tips">04 · Cómo podemos rebatir</option></select></div>
-      <div class="wide"><label for="message">Tu aporte</label><input id="message" maxlength="500" placeholder="Escribí una idea concreta…" required></div>
+      <div><label id="categoryLabel" for="category">¿Dónde lo sumamos?</label><select id="category" required>
+        <option value="objeciones">01 · Objeciones que escuchamos</option><option value="preguntas">02 · Qué puede haber detrás</option><option value="rebates">03 · Qué podemos preguntar</option><option value="tips">04 · Cómo podemos rebatir</option>
+      </select></div>
+      <div class="wide"><label id="messageLabel" for="message">Tu aporte</label><input id="message" maxlength="500" placeholder="Escribí una idea concreta…" required></div>
       <div><button id="submitBtn" type="submit">＋ Publicar</button></div>
     </form>
     <div class="notice" id="formNotice"></div>
   </section>
   <div class="board-head">
-    <h2>El pizarrón del equipo</h2>
+    <h2 id="boardTitle">El pizarrón del equipo</h2>
     <div class="tools"><button class="light" id="refreshBtn" type="button">Actualizar</button><button id="printBtn" type="button">Descargar / imprimir kit</button></div>
   </div>
-  <section class="columns" aria-live="polite">
+  <section id="kitPanel" class="columns" aria-live="polite">
     <div class="column"><div class="col-title"><span class="num">01</span> OBJECIONES QUE ESCUCHAMOS</div><p class="col-prompt">¿Cuál es la frase que más te cuesta rebatir cuando un asociado no quiere o no puede regularizar su deuda?</p><div class="cards" id="objeciones"><div class="empty">Escribí frases u objeciones que escuchás habitualmente.</div></div></div>
     <div class="column"><div class="col-title"><span class="num">02</span> ¿QUÉ PUEDE HABER DETRÁS?</div><p class="col-prompt">¿Qué situaciones podrían estar detrás de esta respuesta?</p><div class="cards" id="preguntas"><div class="empty">Compartí posibles motivos, necesidades o dificultades.</div></div></div>
     <div class="column"><div class="col-title"><span class="num">03</span> ¿QUÉ PODEMOS PREGUNTAR?</div><p class="col-prompt">¿Qué podríamos preguntarle para entender mejor su situación?</p><div class="cards" id="rebates"><div class="empty">Proponé preguntas para indagar sin asumir.</div></div></div>
     <div class="column"><div class="col-title"><span class="num">04</span> ¿CÓMO PODEMOS REBATIR?</div><p class="col-prompt">¿Qué alternativa podríamos acercarle y cómo se la presentaríamos?</p><div class="cards" id="tips"><div class="empty">Compartí argumentos y alternativas concretas.</div></div></div>
+  </section>
+  <section id="challengePanel" class="challenge-grid" hidden aria-live="polite">
+    <article class="challenge-card"><div class="challenge-heading"><span>01</span><b>SITUACIÓN 1</b></div><div class="challenge-original">«Pero tenés que pagar para no perder la cobertura.»</div><p>¿Cómo comunicarías la importancia de regularizar sin generar presión?</p><div class="cards" id="challenge_1"><div class="empty">Todavía no hay propuestas. ¡Sumá la tuya!</div></div></article>
+    <article class="challenge-card"><div class="challenge-heading"><span>02</span><b>SITUACIÓN 2</b></div><div class="challenge-original">«No hay otra opción.»</div><p>¿Cómo presentarías las alternativas disponibles?</p><div class="cards" id="challenge_2"><div class="empty">Todavía no hay propuestas. ¡Sumá la tuya!</div></div></article>
+    <article class="challenge-card"><div class="challenge-heading"><span>03</span><b>SITUACIÓN 3</b></div><div class="challenge-original">«Si no pagás ahora, después va a ser peor.»</div><p>¿Cómo generarías conciencia sin recurrir a amenazas?</p><div class="cards" id="challenge_3"><div class="empty">Todavía no hay propuestas. ¡Sumá la tuya!</div></div></article>
+    <article class="challenge-card"><div class="challenge-heading"><span>04</span><b>SITUACIÓN 4</b></div><div class="challenge-original">«Te puedo hacer un descuento.»</div><p>¿Cómo explicarías el beneficio concreto del 20%?</p><div class="cards" id="challenge_4"><div class="empty">Todavía no hay propuestas. ¡Sumá la tuya!</div></div></article>
   </section>
   <p class="foot">Pizarrón colaborativo · Los aportes se comparten con quienes tengan el enlace. No ingreses información personal, datos de asociados ni información confidencial.</p>
 </main>
@@ -145,7 +173,10 @@
   const SUPABASE_URL = "https://ifhijntpaeljxpaaehlz.supabase.co";
   const SUPABASE_KEY = "sb_publishable_4DbDU_J3le4xPLnR3LxiHw_K5-GxOIT";
   const TABLE = "rebate_posts";
-  const categories = ["objeciones","preguntas","rebates","tips"];
+  const kitCategories = ["objeciones","preguntas","rebates","tips"];
+  const challengeCategories = ["challenge_1","challenge_2","challenge_3","challenge_4"];
+  const categories = [...kitCategories,...challengeCategories];
+  let activeTab = "kit";
   const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
   const $ = id => document.getElementById(id);
   const safe = value => String(value ?? "");
@@ -157,9 +188,9 @@
   };
   function render(){
     categories.forEach(category=>{
-      const target=$(category); target.replaceChildren();
+      const target=$(category); if(!target)return; target.replaceChildren();
       const list=posts.filter(p=>p.category===category);
-      if(!list.length){const empty=document.createElement("div");empty.className="empty";empty.textContent="Todavía no hay aportes.";target.append(empty);return;}
+      if(!list.length){const empty=document.createElement("div");empty.className="empty";empty.textContent=challengeCategories.includes(category)?"Todavía no hay propuestas. ¡Sumá la tuya!":"Todavía no hay aportes.";target.append(empty);return;}
       list.forEach(post=>{
         const card=document.createElement("article");card.className="post"+(featured.has(post.id)?" featured":"");
         const body=document.createElement("p");body.textContent=post.content;
@@ -197,6 +228,23 @@
     });
   }
   $("participant").value=localStorage.getItem("rebates-participant")||"";
+  function setTab(tab){
+    activeTab=tab;
+    $("kitPanel").hidden=tab!=="kit";$("challengePanel").hidden=tab!=="challenge";
+    document.querySelectorAll(".tab-btn").forEach(btn=>btn.classList.toggle("active",btn.dataset.tab===tab));
+    $("composerTitle").textContent=tab==="kit"?"Sumá tu aporte al Kit":"Compartí tu versión mejorada";
+    $("composerDescription").textContent=tab==="kit"?"Elegí dónde encaja tu idea y compartila con el equipo.":"Elegí una situación, escribí cómo mejorarías la respuesta e identificá tu aporte.";
+    $("categoryLabel").textContent=tab==="kit"?"¿En qué etapa lo sumamos?":"¿Qué situación vas a mejorar?";
+    $("messageLabel").textContent=tab==="kit"?"Tu aporte":"Tu respuesta mejorada";
+    $("message").placeholder=tab==="kit"?"Escribí una idea concreta…":"Escribí cómo responderías al asociado…";
+    $("boardTitle").textContent=tab==="kit"?"El pizarrón del equipo":"Respuestas mejoradas por el equipo";
+    $("category").innerHTML=tab==="kit"
+      ? '<option value="objeciones">01 · Objeciones que escuchamos</option><option value="preguntas">02 · Qué puede haber detrás</option><option value="rebates">03 · Qué podemos preguntar</option><option value="tips">04 · Cómo podemos rebatir</option>'
+      : '<option value="challenge_1">Situación 1 · Regularizar sin presionar</option><option value="challenge_2">Situación 2 · Presentar alternativas</option><option value="challenge_3">Situación 3 · Generar conciencia sin amenazas</option><option value="challenge_4">Situación 4 · Explicar el descuento del 20%</option>';
+    $("submitBtn").textContent=tab==="kit"?"＋ Publicar":"＋ Compartir respuesta";
+    $("formNotice").style.display="none";
+  }
+  document.querySelectorAll(".tab-btn").forEach(btn=>btn.addEventListener("click",()=>setTab(btn.dataset.tab)));
   $("postForm").addEventListener("submit",async event=>{
     event.preventDefault();
     const name=$("participant").value.trim(),content=$("message").value.trim(),category=$("category").value;
