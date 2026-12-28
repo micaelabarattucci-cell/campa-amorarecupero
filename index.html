@@ -90,6 +90,23 @@
     .worked-example{border:1.5px solid #ffb27a;background:#fff8f1;box-shadow:0 3px 0 rgba(255,107,0,.10)}
     .worked-example p{margin-top:9px;color:#263b4a}
     .example-tag{display:inline-flex;align-items:center;border-radius:999px;padding:5px 8px;background:#ffe4d1;color:#a74600;font:800 9px Montserrat,sans-serif;letter-spacing:.045em}
+    .tips-sheet{display:block}
+    .tips-intro{background:var(--blue);color:#fff;border-radius:15px;padding:24px;margin-bottom:16px;border-left:7px solid var(--orange)}
+    .tips-kicker{font:800 10px Montserrat,sans-serif;letter-spacing:.13em;color:#75d9f4}
+    .tips-intro h2{font:400 clamp(26px,4vw,38px) "Bebas Neue",sans-serif;letter-spacing:.04em;margin:8px 0;color:#fff}
+    .tips-intro p{margin:0;color:#e3edf4;font-size:14px;line-height:1.6;max-width:720px}
+    .tips-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+    .tip-card{background:#fff;border:1px solid #e2e7eb;border-top:5px solid var(--orange);border-radius:13px;padding:17px;box-shadow:0 4px 0 rgba(0,56,101,.05)}
+    .tip-card:nth-child(2),.tip-card:nth-child(5){border-top-color:var(--sky)}
+    .tip-card:nth-child(3),.tip-card:nth-child(6){border-top-color:var(--blue)}
+    .tip-number{font:400 25px "Bebas Neue",sans-serif;color:var(--orange)}
+    .tip-card h3{font:800 15px Montserrat,sans-serif;color:var(--blue);margin:6px 0 9px}
+    .tip-card p{font-size:13px;line-height:1.6;color:#53616d;margin:0 0 12px}
+    .tip-phrase{border-radius:8px;background:#f3f6f8;padding:9px 10px;color:#29475d;font-size:11px;font-weight:700;line-height:1.5}
+    .tips-reminder{display:flex;gap:12px;align-items:center;margin-top:16px;padding:15px 17px;border-radius:11px;background:#fff0e5;color:#763900;font-size:13px;line-height:1.5}
+    .tips-reminder strong{white-space:nowrap;color:#a74600;font-family:Montserrat,sans-serif}
+    @media(max-width:900px){.tips-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media(max-width:560px){.tips-grid{grid-template-columns:1fr}.tips-reminder{align-items:flex-start;flex-direction:column}}
     .challenge-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
     .challenge-card{background:#fff;border:1px solid #e2e7eb;border-top:6px solid var(--orange);border-radius:15px;padding:16px;box-shadow:0 5px 0 rgba(0,56,101,.05);min-width:0}
     .challenge-card:nth-child(2){border-top-color:var(--sky)}
@@ -139,6 +156,7 @@
   <nav class="activity-tabs" aria-label="Actividades del pizarrón">
     <button type="button" class="tab-btn active" data-tab="kit">01 · Construimos el Kit</button>
     <button type="button" class="tab-btn" data-tab="challenge">02 · Mejorá este rebate</button>
+    <button type="button" class="tab-btn" data-tab="tips">03 · Tips para la gestión</button>
   </nav>
   <section class="panel composer">
     <h2 id="composerTitle">Sumá tu aporte al Kit</h2>
@@ -162,6 +180,22 @@
     <div class="column"><div class="col-title"><span class="num">02</span> ¿QUÉ PUEDE HABER DETRÁS?</div><p class="col-prompt">¿Qué situaciones podrían estar detrás de esta respuesta?</p><div class="cards" id="preguntas"><div class="empty">Compartí posibles motivos, necesidades o dificultades.</div></div></div>
     <div class="column"><div class="col-title"><span class="num">03</span> ¿QUÉ PODEMOS PREGUNTAR?</div><p class="col-prompt">¿Qué podríamos preguntarle para entender mejor su situación?</p><div class="cards" id="rebates"><div class="empty">Proponé preguntas para indagar sin asumir.</div></div></div>
     <div class="column"><div class="col-title"><span class="num">04</span> ¿CÓMO PODEMOS REBATIR?</div><p class="col-prompt">¿Qué alternativa podríamos acercarle y cómo se la presentaríamos?</p><div class="cards" id="tips"><div class="empty">Compartí argumentos y alternativas concretas.</div></div></div>
+  </section>
+  <section id="tipsPanel" class="tips-sheet" hidden>
+    <div class="tips-intro">
+      <span class="tips-kicker">GUÍA RÁPIDA PARA LA GESTIÓN</span>
+      <h2>Pequeños gestos que hacen la diferencia</h2>
+      <p>Ideas para acompañar la conversación, presentar el beneficio y ayudar al asociado a dar el próximo paso.</p>
+    </div>
+    <div class="tips-grid">
+      <article class="tip-card"><span class="tip-number">01</span><h3>Escuchá la situación completa</h3><p>Dale espacio para explicar qué le está pasando. Evitá interrumpir o responder antes de entender cuál es su dificultad.</p><div class="tip-phrase">La clave: primero comprender, después ofrecer.</div></article>
+      <article class="tip-card"><span class="tip-number">02</span><h3>Validá sin juzgar</h3><p>Reconocé lo que te cuenta con un tono cercano. Evitá reproches, suposiciones o frases que puedan hacerlo sentir señalado.</p><div class="tip-phrase">Podés empezar con: «Entiendo lo que me comentás».</div></article>
+      <article class="tip-card"><span class="tip-number">03</span><h3>Preguntá para encontrar una alternativa</h3><p>Hacé preguntas simples y naturales. Una por vez, sin convertir la conversación en un interrogatorio.</p><div class="tip-phrase">Buscá conocer qué necesita para poder avanzar.</div></article>
+      <article class="tip-card"><span class="tip-number">04</span><h3>Mostrá el beneficio con números</h3><p>Cuando corresponda, explicá el saldo actual, cuánto representa el 20% de descuento y cuál es el importe final a abonar.</p><div class="tip-phrase">Que el asociado pueda ver cuánto ahorra y cuánto tiene que pagar.</div></article>
+      <article class="tip-card"><span class="tip-number">05</span><h3>Ofrecé opciones reales</h3><p>Revisá las alternativas disponibles para ese caso y comunicá únicamente condiciones y beneficios habilitados. No prometas algo que no esté confirmado.</p><div class="tip-phrase">La propuesta tiene que ser clara y posible de cumplir.</div></article>
+      <article class="tip-card"><span class="tip-number">06</span><h3>Cerrá con un próximo paso</h3><p>Confirmá si la propuesta se entendió, resolvé las dudas y contale cómo pueden avanzar si desea regularizar.</p><div class="tip-phrase">Acompañá la decisión, sin presionar.</div></article>
+    </div>
+    <div class="tips-reminder"><strong>Para recordar</strong><span>Rebatir no es discutir ni insistir: es escuchar, comprender y acercar una alternativa concreta.</span></div>
   </section>
   <section id="challengePanel" class="challenge-grid" hidden aria-live="polite">
     <article class="challenge-card"><div class="challenge-heading"><span>01</span><b>SITUACIÓN 1</b></div><div class="challenge-original">«Pero tenés que pagar para no perder la cobertura.»</div><p>¿Cómo comunicarías la importancia de regularizar sin generar presión?</p><div class="cards" id="challenge_1"><div class="empty">Todavía no hay propuestas. ¡Sumá la tuya!</div></div></article>
@@ -249,18 +283,21 @@
   $("participant").value=localStorage.getItem("rebates-participant")||"";
   function setTab(tab){
     activeTab=tab;
-    $("kitPanel").hidden=tab!=="kit";$("challengePanel").hidden=tab!=="challenge";
+    const isKit=tab==="kit",isChallenge=tab==="challenge",isTips=tab==="tips";
+    $("kitPanel").hidden=!isKit;$("challengePanel").hidden=!isChallenge;$("tipsPanel").hidden=!isTips;
+    $("postForm").closest(".composer").hidden=isTips;
+    document.querySelector(".board-head").hidden=isTips;
     document.querySelectorAll(".tab-btn").forEach(btn=>btn.classList.toggle("active",btn.dataset.tab===tab));
-    $("composerTitle").textContent=tab==="kit"?"Sumá tu aporte al Kit":"Compartí tu versión mejorada";
-    $("composerDescription").textContent=tab==="kit"?"Elegí dónde encaja tu idea y compartila con el equipo.":"Elegí una situación, escribí cómo mejorarías la respuesta e identificá tu aporte.";
-    $("categoryLabel").textContent=tab==="kit"?"¿En qué etapa lo sumamos?":"¿Qué situación vas a mejorar?";
-    $("messageLabel").textContent=tab==="kit"?"Tu aporte":"Tu respuesta mejorada";
-    $("message").placeholder=tab==="kit"?"Escribí una idea concreta…":"Escribí cómo responderías al asociado…";
-    $("boardTitle").textContent=tab==="kit"?"El pizarrón del equipo":"Respuestas mejoradas por el equipo";
-    $("category").innerHTML=tab==="kit"
+    $("composerTitle").textContent=isKit?"Sumá tu aporte al Kit":"Compartí tu versión mejorada";
+    $("composerDescription").textContent=isKit?"Elegí dónde encaja tu idea y compartila con el equipo.":"Elegí una situación, escribí cómo mejorarías la respuesta e identificá tu aporte.";
+    $("categoryLabel").textContent=isKit?"¿En qué etapa lo sumamos?":"¿Qué situación vas a mejorar?";
+    $("messageLabel").textContent=isKit?"Tu aporte":"Tu respuesta mejorada";
+    $("message").placeholder=isKit?"Escribí una idea concreta…":"Escribí cómo responderías al asociado…";
+    $("boardTitle").textContent=isKit?"El pizarrón del equipo":"Respuestas mejoradas por el equipo";
+    $("category").innerHTML=isKit
       ? '<option value="objeciones">01 · Objeciones que escuchamos</option><option value="preguntas">02 · Qué puede haber detrás</option><option value="rebates">03 · Qué podemos preguntar</option><option value="tips">04 · Cómo podemos rebatir</option>'
       : '<option value="challenge_1">Situación 1 · Regularizar sin presionar</option><option value="challenge_2">Situación 2 · Presentar alternativas</option><option value="challenge_3">Situación 3 · Generar conciencia sin amenazas</option><option value="challenge_4">Situación 4 · Explicar el descuento del 20%</option>';
-    $("submitBtn").textContent=tab==="kit"?"＋ Publicar":"＋ Compartir respuesta";
+    $("submitBtn").textContent=isKit?"＋ Publicar":"＋ Compartir respuesta";
     $("formNotice").style.display="none";
   }
   document.querySelectorAll(".tab-btn").forEach(btn=>btn.addEventListener("click",()=>setTab(btn.dataset.tab)));
