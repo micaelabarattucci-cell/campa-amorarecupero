@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#003865">
+  <title>Rebates que abren posibilidades | Pizarrón colaborativo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root{--orange:#ff6b00;--blue:#003865;--sky:#7dd3e8;--ink:#17212b;--muted:#647381;--paper:#f5f7f8;--line:#dce3e8;--white:#fff}
+    *{box-sizing:border-box} body{margin:0;background:var(--paper);color:var(--ink);font-family:Inter,Arial,sans-serif}
+    .top{background:var(--blue);color:#fff;padding:30px max(22px,calc((100vw - 1180px)/2));position:relative;overflow:hidden}
+    .top:after{content:"";position:absolute;width:430px;height:180px;border:34px solid rgba(125,211,232,.18);border-radius:50%;right:-80px;top:-100px;transform:rotate(-15deg)}
+    .eyebrow{font-size:12px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--sky)}
+    h1{font:800 clamp(30px,5vw,48px)/1.05 Montserrat,Inter,sans-serif;margin:12px 0 10px;max-width:760px}
+    .top p{max-width:720px;color:#e2edf4;line-height:1.6;margin:0}
+    .wrap{max-width:1180px;margin:0 auto;padding:26px 20px 60px}
+    .intro{display:grid;grid-template-columns:1.2fr .8fr;gap:16px;margin-bottom:22px}
+    .panel{background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 8px 24px rgba(0,36,66,.04)}
+    .panel h2{font:800 18px Montserrat;margin:0 0 8px;color:var(--blue)}
+    .panel p{margin:0;color:var(--muted);line-height:1.55;font-size:14px}
+    .how{border-left:5px solid var(--orange)}
+    .status{display:flex;align-items:center;gap:9px;font-size:13px;font-weight:700;margin-top:12px;color:var(--muted)}
+    .dot{width:9px;height:9px;border-radius:50%;background:#9aa7b2}.dot.ok{background:#1caa70}
+    .composer{margin-bottom:22px}
+    .composer-grid{display:grid;grid-template-columns:1fr 1.1fr 2fr auto;gap:10px;align-items:end;margin-top:15px}
+    label{display:block;font-size:12px;font-weight:800;color:var(--blue);margin:0 0 7px}
+    input,select,textarea{font:500 14px Inter;width:100%;border:1px solid #cbd5dc;border-radius:10px;padding:12px;background:#fff;color:var(--ink);outline:none}
+    input:focus,select:focus,textarea:focus{border-color:var(--orange);box-shadow:0 0 0 3px rgba(255,107,0,.12)}
+    button{border:0;border-radius:10px;background:var(--orange);color:#fff;padding:13px 18px;font:800 13px Inter;cursor:pointer;white-space:nowrap}
+    button:hover{filter:brightness(.95)}button:disabled{opacity:.55;cursor:wait}
+    .board-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:26px 0 14px}
+    .board-head h2{font:800 21px Montserrat;color:var(--blue);margin:0}
+    .tools{display:flex;gap:8px;flex-wrap:wrap}.tools button{background:var(--blue)}.tools .light{background:#e7eef3;color:var(--blue)}
+    .columns{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;align-items:start}
+    .column{background:#eaf0f4;border-radius:16px;padding:12px;min-height:260px;border-top:5px solid var(--blue)}
+    .column:nth-child(2){border-color:var(--sky)}.column:nth-child(3){border-color:var(--orange)}.column:nth-child(4){border-color:#8b9aa6}
+    .col-title{display:flex;align-items:center;gap:8px;margin:2px 2px 12px;font:800 13px Montserrat;color:var(--blue)}
+    .num{display:grid;place-items:center;width:25px;height:25px;border-radius:8px;background:#fff;color:var(--blue);font-size:12px}
+    .cards{display:grid;gap:9px}
+    .post{background:#fff;border:1px solid #e0e6ea;border-radius:12px;padding:12px;box-shadow:0 3px 10px rgba(0,30,55,.04);overflow-wrap:anywhere}
+    .post.featured{outline:2px solid var(--orange);background:#fff9f4}
+    .post p{font-size:13px;line-height:1.5;margin:0 0 10px;white-space:pre-wrap}
+    .meta{display:flex;justify-content:space-between;gap:8px;color:#758391;font-size:10px;font-weight:700}
+    .feature-btn{background:#fff0e5;color:#b84b00;padding:6px 8px;font-size:10px;margin-top:9px}
+    .empty{font-size:12px;color:#83919d;text-align:center;padding:22px 8px;border:1px dashed #c8d3db;border-radius:10px}
+    .foot{font-size:11px;color:#82909b;text-align:center;margin-top:24px;line-height:1.6}
+    .notice{padding:11px 13px;border-radius:10px;background:#fff4e9;color:#9a4300;font-size:12px;line-height:1.5;margin-top:12px;display:none}
+    @media(max-width:900px){.columns{grid-template-columns:repeat(2,minmax(0,1fr))}.composer-grid{grid-template-columns:1fr 1fr}.composer-grid .wide{grid-column:1/-1}.intro{grid-template-columns:1fr}}
+    @media(max-width:560px){.columns{grid-template-columns:1fr}.composer-grid{grid-template-columns:1fr}.composer-grid .wide{grid-column:auto}.board-head{align-items:flex-start;flex-direction:column}.top{padding-top:25px;padding-bottom:25px}}
+    @media print{body{background:#fff}.top{padding:18px;background:#fff;color:var(--blue);border-bottom:3px solid var(--orange)}.top p{color:#445}.wrap{padding:12px}.intro,.composer,.tools,.feature-btn,.foot{display:none!important}.columns{grid-template-columns:repeat(2,1fr)}.column{break-inside:avoid;background:#fff;border:1px solid #bbb}.post{break-inside:avoid;box-shadow:none}.post.featured{outline:2px solid #777}}
+  </style>
+</head>
+<body>
+<header class="top">
+  <div class="eyebrow">Capacitación · Recupero de Mora</div>
+  <h1>Rebates que abren posibilidades</h1>
+  <p>Un espacio para compartir ideas, preguntas y respuestas que nos ayuden a acompañar al asociado a encontrar una alternativa posible.</p>
+</header>
+<main class="wrap">
+  <section class="intro">
+    <div class="panel">
+      <h2>Construimos entre todos</h2>
+      <p>Sumá tus aportes en el espacio que corresponda. Vas a poder ver en vivo las ideas del resto del equipo. Escribí situaciones y propuestas sin incluir datos personales ni información de asociados.</p>
+      <div class="status"><span class="dot" id="connectionDot"></span><span id="connectionText">Conectando al pizarrón…</span></div>
+      <div class="notice" id="notice"></div>
+    </div>
+    <div class="panel how">
+      <h2>Una idea para tener presente</h2>
+      <p>Rebatir no es presionar. Es escuchar, comprender qué necesita la persona, indagar con respeto y acercar una alternativa concreta, sin discutir ni prometer condiciones que no correspondan.</p>
+    </div>
+  </section>
+  <section class="panel composer">
+    <h2>Compartí tu aporte</h2>
+    <p>Elegí una categoría, escribí tu idea y sumala al pizarrón.</p>
+    <form id="postForm" class="composer-grid">
+      <div><label for="participant">Tu nombre o iniciales</label><input id="participant" maxlength="35" placeholder="Ej. Ana / AG" required></div>
+      <div><label for="category">¿Dónde lo sumamos?</label><select id="category" required><option value="objeciones">Objeciones frecuentes</option><option value="preguntas">Preguntas para indagar</option><option value="rebates">Ideas para rebatir</option><option value="tips">Tips que suman</option></select></div>
+      <div class="wide"><label for="message">Tu aporte</label><input id="message" maxlength="500" placeholder="Escribí una idea concreta…" required></div>
+      <div><button id="submitBtn" type="submit">＋ Publicar</button></div>
+    </form>
+    <div class="notice" id="formNotice"></div>
+  </section>
+  <div class="board-head">
+    <h2>El pizarrón del equipo</h2>
+    <div class="tools"><button class="light" id="refreshBtn" type="button">Actualizar</button><button id="printBtn" type="button">Descargar / imprimir kit</button></div>
+  </div>
+  <section class="columns" aria-live="polite">
+    <div class="column"><div class="col-title"><span class="num">01</span> Objeciones frecuentes</div><div class="cards" id="objeciones"><div class="empty">Todavía no hay aportes.</div></div></div>
+    <div class="column"><div class="col-title"><span class="num">02</span> Preguntas para indagar</div><div class="cards" id="preguntas"><div class="empty">Todavía no hay aportes.</div></div></div>
+    <div class="column"><div class="col-title"><span class="num">03</span> Ideas para rebatir</div><div class="cards" id="rebates"><div class="empty">Todavía no hay aportes.</div></div></div>
+    <div class="column"><div class="col-title"><span class="num">04</span> Tips que suman</div><div class="cards" id="tips"><div class="empty">Todavía no hay aportes.</div></div></div>
+  </section>
+  <p class="foot">Pizarrón colaborativo · Los aportes se comparten con quienes tengan el enlace. No ingreses información personal, datos de asociados ni información confidencial.</p>
+</main>
+<script>
+(() => {
+  const SUPABASE_URL = "https://ifhijntpaeljxpaaehlz.supabase.co";
+  const SUPABASE_KEY = "sb_publishable_4DbDU_J3le4xPLnR3LxiHw_K5-GxOIT";
+  const TABLE = "rebate_posts";
+  const categories = ["objeciones","preguntas","rebates","tips"];
+  const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  const $ = id => document.getElementById(id);
+  const safe = value => String(value ?? "");
+  let featured = new Set();
+  let posts = [];
+  const notice = (message, isError=false) => {
+    const el=$("notice"); el.textContent=message; el.style.display="block";
+    el.style.background=isError?"#fff0ef":"#fff4e9"; el.style.color=isError?"#a12b24":"#9a4300";
+  };
+  function render(){
+    categories.forEach(category=>{
+      const target=$(category); target.replaceChildren();
+      const list=posts.filter(p=>p.category===category);
+      if(!list.length){const empty=document.createElement("div");empty.className="empty";empty.textContent="Todavía no hay aportes.";target.append(empty);return;}
+      list.forEach(post=>{
+        const card=document.createElement("article");card.className="post"+(featured.has(post.id)?" featured":"");
+        const body=document.createElement("p");body.textContent=post.content;
+        const meta=document.createElement("div");meta.className="meta";
+        const author=document.createElement("span");author.textContent=post.name;
+        const date=document.createElement("span");date.textContent=new Date(post.created_at).toLocaleString("es-AR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});
+        meta.append(author,date);card.append(body,meta);
+        const btn=document.createElement("button");btn.type="button";btn.className="feature-btn";btn.textContent=featured.has(post.id)?"Quitar destacado":"★ Destacar en este equipo";
+        btn.addEventListener("click",()=>{featured.has(post.id)?featured.delete(post.id):featured.add(post.id);render();});
+        card.append(btn);target.append(card);
+      });
+    });
+  }
+  async function loadPosts(){
+    const {data,error}=await client.from(TABLE).select("id,name,category,content,created_at").order("created_at",{ascending:true}).limit(500);
+    if(error){notice("No pudimos leer los aportes. Revisá que hayas ejecutado el archivo supabase-setup.sql en Supabase. Detalle: "+error.message,true);return;}
+    posts=data||[];render();
+  }
+  async function start(){
+    const {error}=await client.from(TABLE).select("id").limit(1);
+    if(error){$("connectionDot").classList.remove("ok");$("connectionText").textContent="Pendiente de configuración";notice("Falta configurar la tabla o los permisos de Supabase. Seguí los pasos de supabase-setup.sql.",true);return;}
+    $("connectionDot").classList.add("ok");$("connectionText").textContent="Conectado · Los aportes se actualizan en vivo";
+    await loadPosts();
+    client.channel("rebates-live-board").on("postgres_changes",{event:"*",schema:"public",table:TABLE},()=>loadPosts()).subscribe(status=>{
+      if(status==="SUBSCRIBED"){$("connectionDot").classList.add("ok");$("connectionText").textContent="Conectado · Los aportes se actualizan en vivo";}
+    });
+  }
+  $("participant").value=localStorage.getItem("rebates-participant")||"";
+  $("postForm").addEventListener("submit",async event=>{
+    event.preventDefault();
+    const name=$("participant").value.trim(),content=$("message").value.trim(),category=$("category").value;
+    if(!name||!content||!categories.includes(category))return;
+    $("submitBtn").disabled=true;$("submitBtn").textContent="Publicando…";
+    const {error}=await client.from(TABLE).insert({name,content,category});
+    $("submitBtn").disabled=false;$("submitBtn").textContent="＋ Publicar";
+    if(error){$("formNotice").textContent="No se pudo publicar. "+error.message;$("formNotice").style.display="block";return;}
+    localStorage.setItem("rebates-participant",name);$("message").value="";$("formNotice").style.display="none";
+    await loadPosts();
+  });
+  $("refreshBtn").addEventListener("click",loadPosts);
+  $("printBtn").addEventListener("click",()=>window.print());
+  start();
+})();
+</script>
+</body>
+</html>
