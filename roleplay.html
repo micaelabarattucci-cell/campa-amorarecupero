@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Roleplay escrito · Kit de Rebates</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--orange:#ff6b00;--blue:#003865;--ink:#17212b;--muted:#697782;--line:#e4e9ed;--bg:#f3f6f8;--green:#d9fdd3}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,Arial,sans-serif}.top{background:var(--blue);color:white;padding:22px max(20px,calc((100% - 1120px)/2));display:flex;align-items:center;justify-content:space-between;gap:16px}.eyebrow{font-size:11px;letter-spacing:2px;font-weight:800;color:#ffc18f}.top h1{font:800 clamp(24px,4vw,36px) Montserrat;margin:5px 0}.top p{margin:0;color:#d8e6f0;font-size:13px}.live{border:1px solid #ffffff55;border-radius:30px;padding:9px 13px;font-size:12px;white-space:nowrap}.wrap{max-width:1120px;margin:24px auto;padding:0 18px;display:grid;grid-template-columns:300px 1fr;gap:18px}.panel,.chat{background:white;border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 8px 24px #16324a0a}.panel{padding:20px;height:max-content}.panel h2{font:800 17px Montserrat;margin:0 0 8px}.muted{color:var(--muted);font-size:13px;line-height:1.5}.field{margin-top:16px}.field label{display:block;font-size:11px;font-weight:800;letter-spacing:.7px;margin-bottom:7px;color:#53616b}.field input,.field select{width:100%;border:1px solid #d6dfe5;border-radius:10px;padding:12px;font:14px Inter;background:white;color:var(--ink)}button{border:0;border-radius:10px;padding:12px 15px;font:700 13px Inter;cursor:pointer}.primary{background:var(--orange);color:white}.secondary{background:#edf3f7;color:var(--blue)}.full{width:100%;margin-top:12px}.rolehint{background:#fff4eb;border-left:3px solid var(--orange);padding:11px 12px;border-radius:8px;margin-top:16px;font-size:12px;line-height:1.5}.turnbox{margin-top:16px;padding:13px;border-radius:12px;background:#f0f5f8}.turnbox strong{display:block;font-size:13px}.turnbox span{font-size:12px;color:var(--muted)}.chat{display:flex;flex-direction:column;min-height:690px}.chathead{background:#f8fafb;border-bottom:1px solid var(--line);padding:16px 19px;display:flex;justify-content:space-between;align-items:center;gap:12px}.chathead strong{font:700 15px Montserrat}.chathead small{display:block;color:var(--muted);margin-top:4px}.messages{padding:22px;flex:1;min-height:420px;max-height:590px;overflow:auto;background-color:#f6f3ed;background-image:radial-gradient(#d8d1c5 0.7px,transparent .7px);background-size:18px 18px}.empty{text-align:center;color:#7c858b;font-size:13px;padding:50px 15px}.msg{max-width:min(78%,560px);margin:0 0 13px;padding:11px 13px;border-radius:13px;box-shadow:0 1px 2px #00000012;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.5}.msg.associate{background:white;border-top-left-radius:4px}.msg.agent{background:var(--green);border-top-right-radius:4px;margin-left:auto}.meta{font-size:10px;color:#78847d;margin-top:6px;display:flex;justify-content:space-between;gap:14px}.composer{border-top:1px solid var(--line);padding:15px;display:flex;gap:10px;background:white}.composer textarea{flex:1;resize:vertical;min-height:46px;max-height:120px;border:1px solid #d6dfe5;border-radius:12px;padding:13px;font:14px Inter}.composer button{align-self:flex-end}.status{font-size:12px;color:var(--muted);padding:0 17px 12px}.hidden{display:none!important}.notice{font-size:12px;color:#a33;margin-top:12px;line-height:1.4}.tag{font-size:10px;font-weight:800;letter-spacing:.7px;color:var(--blue);background:#eaf1f6;padding:5px 8px;border-radius:20px}@media(max-width:780px){.wrap{grid-template-columns:1fr}.chat{min-height:620px}.messages{max-height:520px}.top{align-items:flex-start;flex-direction:column}.msg{max-width:90%}}
+</style></head>
+<body>
+<header class="top"><div><div class="eyebrow">KIT DE REBATES · CAPACITACIÓN</div><h1>Roleplay escrito</h1><p>Practicá conversaciones reales, mensaje a mensaje.</p></div><div class="live">● Sala compartida en vivo</div></header>
+<main class="wrap">
+<aside class="panel">
+<h2>Ingresá a la sala</h2><p class="muted">Todos ingresan al mismo enlace. Elegí tu rol para participar o seguir la conversación.</p>
+<div class="field"><label for="personName">TU NOMBRE</label><input id="personName" maxlength="35" placeholder="Escribí tu nombre"></div>
+<div class="field"><label for="personRole">TU ROL</label><select id="personRole"><option value="observer">Observador/a</option><option value="agent">Agente</option><option value="associate">Asociado/a · Facilitadora</option></select></div>
+<button class="primary full" id="joinBtn">Ingresar a la sala</button>
+<div class="rolehint" id="roleHint">Como observador/a, vas a poder seguir todos los mensajes en vivo.</div>
+<div class="turnbox"><strong id="turnTitle">Turno disponible</strong><span id="turnDesc">Un agente puede tomar el turno para responder.</span><button class="secondary full hidden" id="takeBtn">Tomar turno</button><button class="secondary full hidden" id="releaseBtn">Liberar turno</button></div>
+<div id="notice" class="notice"></div>
+<p class="muted" style="margin-top:18px">La conversación es compartida: cada mensaje aparece en las pantallas de todas las personas conectadas.</p>
+</aside>
+<section class="chat">
+<div class="chathead"><div><strong>Conversación de WhatsApp</strong><small id="chatSubtitle">Sala de práctica · Kit de Rebates</small></div><span class="tag" id="connection">CONECTANDO…</span></div>
+<div class="messages" id="messages"><div class="empty">Todavía no hay mensajes.<br>La facilitadora puede iniciar la conversación.</div></div>
+<div class="status" id="composerStatus">Ingresá con tu nombre para participar.</div>
+<div class="composer hidden" id="composer"><textarea id="messageInput" maxlength="1000" placeholder="Escribí tu mensaje…"></textarea><button class="primary" id="sendBtn">Enviar</button></div>
+</section></main>
+<script>
+const SUPABASE_URL="https://ifhijntpaeljxpaaehlz.supabase.co";
+const SUPABASE_KEY="sb_publishable_4DbDU_J3le4xPLnR3LxiHw_K5-GxOIT";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const $=id=>document.getElementById(id);
+let profile=null,hasTurn=false,messages=[];
+const roomId="principal";
+function note(t){$("notice").textContent=t}
+function updateRoleUI(){
+ const role=profile?.role;
+ $("composer").classList.toggle("hidden",role!=="associate"&&!(role==="agent"&&hasTurn));
+ $("takeBtn").classList.toggle("hidden",role!=="agent"||hasTurn||Boolean(window.activeAgent));
+ $("releaseBtn").classList.toggle("hidden",role!=="agent"||!hasTurn);
+ $("composerStatus").textContent=role==="associate"?"Estás escribiendo como asociado/a.":role==="agent"?(hasTurn?"Tenés el turno: enviá tu respuesta.":"Tomá el turno para habilitar tu respuesta."):"Modo observador: podés seguir la conversación en vivo.";
+ $("roleHint").textContent=role==="associate"?"Vas a iniciar la conversación y enviar los mensajes como asociado/a.":role==="agent"?"Tomá el turno para habilitar una respuesta. Después de enviar un mensaje, el turno se libera automáticamente.":"Como observador/a, vas a poder seguir todos los mensajes en vivo.";
+}
+function render(){
+ const box=$("messages");box.innerHTML="";
+ if(!messages.length){box.innerHTML='<div class="empty">Todavía no hay mensajes.<br>La facilitadora puede iniciar la conversación.</div>';return}
+ for(const m of messages){
+  const el=document.createElement("div");el.className="msg "+(m.sender_role==="associate"?"associate":"agent");
+  const body=document.createElement("div");body.textContent=m.content;el.appendChild(body);
+  const meta=document.createElement("div");meta.className="meta";
+  const who=document.createElement("span");who.textContent=(m.sender_role==="associate"?"Asociado · ":"Agente · ")+m.sender_name;
+  const time=document.createElement("span");time.textContent=new Date(m.created_at).toLocaleTimeString("es-AR",{hour:"2-digit",minute:"2-digit"});
+  meta.append(who,time);el.appendChild(meta);box.appendChild(el);
+ }
+ box.scrollTop=box.scrollHeight;
+}
+async function loadMessages(){
+ const {data,error}=await db.from("roleplay_messages").select("*").eq("room_id",roomId).order("created_at",{ascending:true});
+ if(error){note("Falta configurar la base de datos. Ejecutá roleplay-setup.sql en Supabase. "+error.message);$("connection").textContent="CONFIGURACIÓN PENDIENTE";return}
+ messages=data||[];render();$("connection").textContent="EN VIVO";
+}
+async function loadTurn(){
+ const {data,error}=await db.from("roleplay_turn").select("*").eq("room_id",roomId).maybeSingle();
+ if(error)return;
+ window.activeAgent=data?.active_agent||null;
+ $("turnTitle").textContent=window.activeAgent?"Turno de "+window.activeAgent:"Turno disponible";
+ $("turnDesc").textContent=window.activeAgent?"El agente tiene habilitada una respuesta.":"Un agente puede tomar el turno para responder.";
+ if(profile?.role==="agent"&&hasTurn&&window.activeAgent!==profile.name)hasTurn=false;
+ updateRoleUI();
+}
+$("joinBtn").onclick=async()=>{
+ const name=$("personName").value.trim(),role=$("personRole").value;
+ if(!name){note("Ingresá tu nombre para continuar.");return}
+ profile={name,role};note("");$("chatSubtitle").textContent="Participás como "+(role==="associate"?"asociado/a":role==="agent"?"agente":"observador/a")+" · "+name;
+ $("joinBtn").textContent="Sesión iniciada";$("joinBtn").disabled=true;$("personName").disabled=true;$("personRole").disabled=true;
+ updateRoleUI();await loadTurn();
+};
+$("takeBtn").onclick=async()=>{
+ if(!profile||profile.role!=="agent")return;
+ const {data,error}=await db.from("roleplay_turn").update({active_agent:profile.name,updated_at:new Date().toISOString()}).eq("room_id",roomId).is("active_agent",null).select().maybeSingle();
+ if(error){note("No se pudo tomar el turno: "+error.message);return}
+ if(!data){note("Otro agente acaba de tomar el turno. Actualizá el estado e intentá nuevamente.");await loadTurn();return}
+ hasTurn=true;note("");await loadTurn();
+};
+$("releaseBtn").onclick=async()=>{await releaseTurn()};
+async function releaseTurn(){
+ if(!profile||!hasTurn)return;
+ const {error}=await db.from("roleplay_turn").update({active_agent:null,updated_at:new Date().toISOString()}).eq("room_id",roomId).eq("active_agent",profile.name);
+ if(error){note("No se pudo liberar el turno: "+error.message);return}
+ hasTurn=false;await loadTurn();
+}
+async function sendMessage(){
+ const content=$("messageInput").value.trim();if(!content||!profile)return;
+ if(profile.role==="agent"&&!hasTurn){note("Primero tenés que tomar el turno.");return}
+ if(profile.role!=="associate"&&profile.role!=="agent")return;
+ const {error}=await db.from("roleplay_messages").insert({room_id:roomId,sender_name:profile.name,sender_role:profile.role,content});
+ if(error){note("No se pudo enviar el mensaje: "+error.message);return}
+ $("messageInput").value="";note("");
+ if(profile.role==="agent"){await releaseTurn()}
+}
+$("sendBtn").onclick=sendMessage;
+$("messageInput").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sendMessage()}});
+db.channel("roleplay-live").on("postgres_changes",{event:"*",schema:"public",table:"roleplay_messages",filter:"room_id=eq."+roomId},payload=>{
+ if(payload.eventType==="INSERT"){messages.push(payload.new);render()}
+}).on("postgres_changes",{event:"*",schema:"public",table:"roleplay_turn",filter:"room_id=eq."+roomId},()=>loadTurn()).subscribe(status=>{if(status==="SUBSCRIBED"){$("connection").textContent="EN VIVO";loadMessages();loadTurn()}});
+</script></body></html>
