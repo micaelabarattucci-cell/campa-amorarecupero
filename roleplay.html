@@ -65,7 +65,7 @@ async function loadMessages(){
  if(error){note("Falta configurar la base de datos. Ejecutá roleplay-setup.sql en Supabase. "+error.message);$("connection").textContent="CONFIGURACIÓN PENDIENTE";return}
  messages=data||[];
  if(profile?.role==="associate"&&!messages.some(m=>m.sender_name==="Asistente virtual de Medifé")){
-  const opening="Hola, nombre de asociado.\\nSoy Medú, tu asistente virtual de Medifé. 🤖 Verificamos que hoy presentás un saldo pendiente y queremos ayudarte a regularizar tu situación sin perder la continuidad de tu plan ni tu cobertura actual.\\nTenemos opciones de financiación disponibles para vos.\\n¿Querés que te ayudemos?";
+  const opening="Hola, nombre de asociado.\nSoy Medú, tu asistente virtual de Medifé. 🤖 Verificamos que hoy presentás un saldo pendiente y queremos ayudarte a regularizar tu situación sin perder la continuidad de tu plan ni tu cobertura actual.\nTenemos opciones de financiación disponibles para vos.\n¿Querés que te ayudemos?";
   const {error:seedError}=await db.from("roleplay_messages").insert({room_id:roomId,sender_name:"Asistente virtual de Medifé",sender_role:"agent",content:opening});
   if(seedError)note("No se pudo iniciar el mensaje automático: "+seedError.message);
   const {data:refreshed}=await db.from("roleplay_messages").select("*").eq("room_id",roomId).order("created_at",{ascending:true});
