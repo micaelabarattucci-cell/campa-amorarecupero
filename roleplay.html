@@ -14,7 +14,7 @@
 <main class="wrap">
 <aside class="panel">
 <h2>Ingresá a la sala</h2><p class="muted">Todos ingresan al mismo enlace. Elegí tu rol para participar o seguir la conversación.</p>
-<div class="field"><label for="roomSelect">CONVERSACIÓN</label><select id="roomSelect"><option value="principal">Prueba</option></select><button class="secondary full" id="newRoomBtn">＋ Crear nueva conversación</button></div><div class="field"><label for="personName">TU NOMBRE</label><input id="personName" maxlength="35" placeholder="Escribí tu nombre"></div>
+<div class="field"><label for="roomSelect">CONVERSACIÓN</label><select id="roomSelect"><option value="principal">Prueba</option></select><button class="secondary full" id="newRoomBtn">＋ Crear nueva conversación</button><button class="secondary full" id="deleteRoomBtn" style="background:#fff0ef;color:#a12b24">Eliminar conversación</button></div><div class="field"><label for="personName">TU NOMBRE</label><input id="personName" maxlength="35" placeholder="Escribí tu nombre"></div>
 <div class="field"><label for="personRole">TU ROL</label><select id="personRole"><option value="observer">Observador/a</option><option value="agent">Agente</option><option value="associate">Asociado/a · Facilitadora</option></select></div>
 <button class="primary full" id="joinBtn">Ingresar a la sala</button>
 <div class="rolehint" id="roleHint">Como observador/a, vas a poder seguir todos los mensajes en vivo.</div>
@@ -90,6 +90,29 @@ async function switchRoom(nextRoom){
  await loadMessages();await loadTurn();updateRoleUI();
 }
 $("roomSelect").onchange=e=>switchRoom(e.target.value);
+$("deleteRoomBtn").onclick=async()=>{
+ const selectedTitle=$("roomSelect").selectedOptions[0]?.textContent||"esta conversación";
+ if(!window.confirm("Vas a eliminar \""+selectedTitle+"\" y todos sus mensajes. Esta acción no se puede deshacer. ¿Querés continuar?"))return;
+ const password=window.prompt("Ingresá la contraseña de administración para eliminar esta conversación:");
+ if(password===null)return;
+ if(!password.trim()){note("Ingresá la contraseña para continuar.");return}
+ const button=$("deleteRoomBtn");button.disabled=true;button.textContent="Verificando…";
+ const {data,error}=await db.rpc("delete_roleplay_room",{p_room_id:roomId,p_password:password});
+ button.disabled=false;button.textContent="Eliminar conversación";
+ if(error){note("No se pudo eliminar la conversación. Verificá que esté instalada la protección de administración en Supabase.");return}
+ if(data!=="deleted"){note(data==="invalid_password"?"La contraseña no es correcta. No se eliminó nada.":"No se pudo completar el borrado.");return}
+ profile=null;hasTurn=false;messages=[];window.activeAgent=null;
+ await loadRooms();
+ if(!(await db.from("roleplay_rooms").select("room_id").limit(1)).data?.length){
+  const {error:roomError}=await db.from("roleplay_rooms").insert({room_id:"principal",title:"Prueba"});
+  if(!roomError)await db.from("roleplay_turn").insert({room_id:"principal",active_agent:null});
+  await loadRooms();
+ }
+ const next=$("roomSelect").value||"principal";roomId=next;
+ $("personName").disabled=false;$("personName").value="";$("personRole").disabled=false;$("personRole").value="observer";$("joinBtn").disabled=false;$("joinBtn").textContent="Ingresar a la sala";
+ $("composer").classList.add("hidden");$("composerStatus").textContent="Ingresá con tu nombre para participar.";
+ await switchRoom(next);note("La conversación y sus mensajes fueron eliminados.");
+};
 $("newRoomBtn").onclick=async()=>{
  const {data:rooms,error}=await db.from("roleplay_rooms").select("room_id,title");
  if(error){note("No se pudieron consultar las conversaciones.");return}
