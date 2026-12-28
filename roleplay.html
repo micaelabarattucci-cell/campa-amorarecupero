@@ -18,7 +18,7 @@
 <div class="field"><label for="personRole">TU ROL</label><select id="personRole"><option value="observer">Observador/a</option><option value="agent">Agente</option><option value="associate">Asociado/a · Facilitadora</option></select></div>
 <button class="primary full" id="joinBtn">Ingresar a la sala</button>
 <div class="rolehint" id="roleHint">Como observador/a, vas a poder seguir todos los mensajes en vivo.</div>
-<div class="turnbox"><strong id="turnTitle">Turno disponible</strong><span id="turnDesc">Un agente puede tomar el turno para responder.</span><button class="secondary full hidden" id="takeBtn">Tomar turno</button><button class="secondary full hidden" id="releaseBtn">Liberar turno</button></div>
+<div class="turnbox"><strong id="turnTitle">Agente por asignar</strong><span id="turnDesc">El agente se asigna una sola vez por conversación y podrá responder todos los mensajes.</span><button class="secondary full hidden" id="takeBtn">Asignarme como agente en este roleplay</button></div>
 <div id="notice" class="notice"></div>
 <p class="muted" style="margin-top:18px">La conversación es compartida: cada mensaje aparece en las pantallas de todas las personas conectadas.</p>
 </aside>
@@ -39,9 +39,9 @@ function updateRoleUI(){
  const role=profile?.role;
  $("composer").classList.toggle("hidden",role!=="associate"&&!(role==="agent"&&hasTurn));
  $("takeBtn").classList.toggle("hidden",role!=="agent"||hasTurn||Boolean(window.activeAgent));
- $("releaseBtn").classList.toggle("hidden",role!=="agent"||!hasTurn);
- $("composerStatus").textContent=role==="associate"?"Estás escribiendo como asociado/a.":role==="agent"?(hasTurn?"Tenés el turno: enviá tu respuesta.":"Tomá el turno para habilitar tu respuesta."):"Modo observador: podés seguir la conversación en vivo.";
- $("roleHint").textContent=role==="associate"?"Vas a iniciar la conversación y enviar los mensajes como asociado/a.":role==="agent"?"Tomá el turno para habilitar una respuesta. Después de enviar un mensaje, el turno se libera automáticamente.":"Como observador/a, vas a poder seguir todos los mensajes en vivo.";
+
+ $("composerStatus").textContent=role==="associate"?"Estás escribiendo como asociado/a.":role==="agent"?(hasTurn?"Estás asignado/a a este roleplay. Podés responder todos los mensajes.":"Asignate como agente para participar en esta conversación."):"Modo observador: podés seguir la conversación en vivo.";
+ $("roleHint").textContent=role==="associate"?"Vas a iniciar la conversación y enviar los mensajes como asociado/a.":role==="agent"?"Asignate una sola vez a este roleplay. Vas a poder enviar todos los mensajes que necesites, sin volver a tomar el turno.":"Como observador/a, vas a poder seguir todos los mensajes en vivo.";
 }
 function render(){
  const box=$("messages");box.innerHTML="";
@@ -83,7 +83,8 @@ async function loadRooms(){
 }
 async function switchRoom(nextRoom){
  if(!nextRoom||nextRoom===roomId)return;
- roomId=nextRoom;hasTurn=false;messages=[];render();
+ roomId=nextRoom;hasTurn=false;profile=null;messages=[];render();
+ $("personName").disabled=false;$("personName").value="";$("personRole").disabled=false;$("personRole").value="observer";$("joinBtn").disabled=false;$("joinBtn").textContent="Ingresar a la sala";$("composer").classList.add("hidden");$("composerStatus").textContent="Ingresá con tu nombre para participar.";note("Elegí nuevamente tu nombre y rol para esta conversación.");
  const {data}=await db.from("roleplay_rooms").select("title").eq("room_id",roomId).maybeSingle();
  $("chatSubtitle").textContent=(data?.title||"Conversación")+" · "+(profile?profile.name:"Sala compartida");
  await loadMessages();await loadTurn();updateRoleUI();
@@ -103,8 +104,9 @@ async function loadTurn(){
  const {data,error}=await db.from("roleplay_turn").select("*").eq("room_id",roomId).maybeSingle();
  if(error)return;
  window.activeAgent=data?.active_agent||null;
- $("turnTitle").textContent=window.activeAgent?"Turno de "+window.activeAgent:"Turno disponible";
- $("turnDesc").textContent=window.activeAgent?"El agente tiene habilitada una respuesta.":"Un agente puede tomar el turno para responder.";
+ if(profile?.role==="agent")hasTurn=window.activeAgent===profile.name;
+ $("turnTitle").textContent=window.activeAgent?"Agente asignado: "+window.activeAgent:"Agente por asignar";
+ $("turnDesc").textContent=window.activeAgent?(hasTurn?"Estás asignado/a a esta conversación. Podés responder todos los mensajes.":"Esta conversación ya tiene un agente asignado."):"Un agente puede asignarse una vez para responder durante todo el roleplay.";
  if(profile?.role==="agent"&&hasTurn&&window.activeAgent!==profile.name)hasTurn=false;
  updateRoleUI();
 }
@@ -119,16 +121,9 @@ $("takeBtn").onclick=async()=>{
  if(!profile||profile.role!=="agent")return;
  const {data,error}=await db.from("roleplay_turn").update({active_agent:profile.name,updated_at:new Date().toISOString()}).eq("room_id",roomId).is("active_agent",null).select().maybeSingle();
  if(error){note("No se pudo tomar el turno: "+error.message);return}
- if(!data){note("Otro agente acaba de tomar el turno. Actualizá el estado e intentá nuevamente.");await loadTurn();return}
+ if(!data){note("Esta conversación ya tiene un agente asignado. Cada roleplay admite un agente responsable.");await loadTurn();return}
  hasTurn=true;note("");await loadTurn();
 };
-$("releaseBtn").onclick=async()=>{await releaseTurn()};
-async function releaseTurn(){
- if(!profile||!hasTurn)return;
- const {error}=await db.from("roleplay_turn").update({active_agent:null,updated_at:new Date().toISOString()}).eq("room_id",roomId).eq("active_agent",profile.name);
- if(error){note("No se pudo liberar el turno: "+error.message);return}
- hasTurn=false;await loadTurn();
-}
 async function sendMessage(){
  const content=$("messageInput").value.trim();if(!content||!profile)return;
  if(profile.role==="agent"&&!hasTurn){note("Primero tenés que tomar el turno.");return}
@@ -136,7 +131,7 @@ async function sendMessage(){
  const {error}=await db.from("roleplay_messages").insert({room_id:roomId,sender_name:profile.name,sender_role:profile.role,content});
  if(error){note("No se pudo enviar el mensaje: "+error.message);return}
  $("messageInput").value="";note("");
- if(profile.role==="agent"){await releaseTurn()}
+
 }
 $("quickReplies").querySelectorAll("button").forEach(button=>button.addEventListener("click",async()=>{if(profile?.role!=="associate")return;const reply=button.dataset.reply;const {error}=await db.from("roleplay_messages").insert({room_id:roomId,sender_name:profile.name,sender_role:"associate",content:reply});if(error)note("No se pudo enviar la respuesta: "+error.message);else note("");}));
 $("sendBtn").onclick=sendMessage;
