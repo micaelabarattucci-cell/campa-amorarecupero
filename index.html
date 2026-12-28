@@ -46,6 +46,7 @@
     .post p{font-size:13px;line-height:1.5;margin:0 0 10px;white-space:pre-wrap}
     .meta{display:flex;justify-content:space-between;gap:8px;color:#758391;font-size:10px;font-weight:700}
     .feature-btn{background:#fff0e5;color:#b84b00;padding:6px 8px;font-size:10px;margin-top:9px}
+    .delete-btn{background:#fff0ef;color:#a12b24;padding:6px 8px;font-size:10px;margin:9px 0 0 6px}
     .empty{font-size:12px;color:#83919d;text-align:center;padding:22px 8px;border:1px dashed #c8d3db;border-radius:10px}
     .foot{font-size:11px;color:#82909b;text-align:center;margin-top:24px;line-height:1.6}
     .notice{padding:11px 13px;border-radius:10px;background:#fff4e9;color:#9a4300;font-size:12px;line-height:1.5;margin-top:12px;display:none}
@@ -125,7 +126,16 @@
         meta.append(author,date);card.append(body,meta);
         const btn=document.createElement("button");btn.type="button";btn.className="feature-btn";btn.textContent=featured.has(post.id)?"Quitar destacado":"★ Destacar en este equipo";
         btn.addEventListener("click",()=>{featured.has(post.id)?featured.delete(post.id):featured.add(post.id);render();});
-        card.append(btn);target.append(card);
+        card.append(btn);
+        const deleteBtn=document.createElement("button");deleteBtn.type="button";deleteBtn.className="delete-btn";deleteBtn.textContent="Eliminar";
+        deleteBtn.addEventListener("click",async()=>{
+          if(!window.confirm("¿Querés eliminar este aporte? Esta acción no se puede deshacer."))return;
+          deleteBtn.disabled=true;deleteBtn.textContent="Eliminando…";
+          const {error}=await client.from(TABLE).delete().eq("id",post.id);
+          if(error){deleteBtn.disabled=false;deleteBtn.textContent="Eliminar";window.alert("No se pudo eliminar el aporte. "+error.message);return;}
+          featured.delete(post.id);await loadPosts();
+        });
+        card.append(deleteBtn);target.append(card);
       });
     });
   }
