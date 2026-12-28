@@ -14,7 +14,7 @@
 <main class="wrap">
 <aside class="panel">
 <h2>Ingresá a la sala</h2><p class="muted">Todos ingresan al mismo enlace. Elegí tu rol para participar o seguir la conversación.</p>
-<div class="field"><label for="roomSelect">CONVERSACIÓN</label><select id="roomSelect"><option value="principal">Roleplay 1</option></select><button class="secondary full" id="newRoomBtn">＋ Crear nueva conversación</button></div><div class="field"><label for="personName">TU NOMBRE</label><input id="personName" maxlength="35" placeholder="Escribí tu nombre"></div>
+<div class="field"><label for="roomSelect">CONVERSACIÓN</label><select id="roomSelect"><option value="principal">Prueba</option></select><button class="secondary full" id="newRoomBtn">＋ Crear nueva conversación</button></div><div class="field"><label for="personName">TU NOMBRE</label><input id="personName" maxlength="35" placeholder="Escribí tu nombre"></div>
 <div class="field"><label for="personRole">TU ROL</label><select id="personRole"><option value="observer">Observador/a</option><option value="agent">Agente</option><option value="associate">Asociado/a · Facilitadora</option></select></div>
 <button class="primary full" id="joinBtn">Ingresar a la sala</button>
 <div class="rolehint" id="roleHint">Como observador/a, vas a poder seguir todos los mensajes en vivo.</div>
@@ -93,7 +93,7 @@ $("roomSelect").onchange=e=>switchRoom(e.target.value);
 $("newRoomBtn").onclick=async()=>{
  const {data:rooms,error}=await db.from("roleplay_rooms").select("room_id,title");
  if(error){note("No se pudieron consultar las conversaciones.");return}
- const number=(rooms||[]).length+1,title="Roleplay "+number,id="rp-"+crypto.randomUUID();
+ const realNumbers=(rooms||[]).map(x=>{const m=x.title.match(/^Roleplay (\\d+)$/);return m?Number(m[1]):0});const number=Math.max(0,...realNumbers)+1,title="Roleplay "+number,id="rp-"+crypto.randomUUID();
  const {error:insertError}=await db.from("roleplay_rooms").insert({room_id:id,title});
  if(insertError){note("No se pudo crear la conversación: "+insertError.message);return}
  const {error:turnError}=await db.from("roleplay_turn").insert({room_id:id,active_agent:null});
