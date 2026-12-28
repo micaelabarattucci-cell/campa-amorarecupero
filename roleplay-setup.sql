@@ -49,3 +49,29 @@ begin
   alter publication supabase_realtime add table public.roleplay_turn;
 exception when duplicate_object then null;
 end $$;
+
+
+-- Conversaciones independientes: cada roleplay tiene su propio historial y turno.
+create table if not exists public.roleplay_rooms (
+  room_id text primary key,
+  title text not null,
+  created_at timestamptz not null default now()
+);
+insert into public.roleplay_rooms (room_id,title)
+values ('principal','Roleplay 1')
+on conflict (room_id) do nothing;
+
+alter table public.roleplay_rooms enable row level security;
+drop policy if exists "roleplay rooms readable" on public.roleplay_rooms;
+create policy "roleplay rooms readable" on public.roleplay_rooms
+for select to anon, authenticated using (true);
+drop policy if exists "roleplay rooms creatable" on public.roleplay_rooms;
+create policy "roleplay rooms creatable" on public.roleplay_rooms
+for insert to anon, authenticated with check (true);
+grant select, insert on public.roleplay_rooms to anon, authenticated;
+
+do $$
+begin
+  alter publication supabase_realtime add table public.roleplay_rooms;
+exception when duplicate_object then null;
+end $$;
