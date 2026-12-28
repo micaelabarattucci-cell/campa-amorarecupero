@@ -111,7 +111,8 @@ $("deleteRoomBtn").onclick=async()=>{
  const next=$("roomSelect").value||"principal";roomId=next;
  $("personName").disabled=false;$("personName").value="";$("personRole").disabled=false;$("personRole").value="observer";$("joinBtn").disabled=false;$("joinBtn").textContent="Ingresar a la sala";
  $("composer").classList.add("hidden");$("composerStatus").textContent="Ingresá con tu nombre para participar.";
- await switchRoom(next);note("La conversación y sus mensajes fueron eliminados.");
+ $("chatSubtitle").textContent="Sala de práctica · Kit de Rebates";
+ await loadMessages();await loadTurn();updateRoleUI();note("La conversación y sus mensajes fueron eliminados.");
 };
 $("newRoomBtn").onclick=async()=>{
  const {data:rooms,error}=await db.from("roleplay_rooms").select("room_id,title");
