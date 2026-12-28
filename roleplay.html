@@ -143,9 +143,12 @@ $("joinBtn").onclick=async()=>{
 };
 $("takeBtn").onclick=async()=>{
  if(!profile||profile.role!=="agent")return;
+ // Asegura que exista la fila de turno para esta sala antes de intentar asignarla.
+ const {error:ensureError}=await db.from("roleplay_turn").upsert({room_id:roomId,active_agent:null},{onConflict:"room_id",ignoreDuplicates:true});
+ if(ensureError){note("No se pudo preparar el turno de esta conversación. Revisá los permisos de INSERT en roleplay_turn en Supabase. "+ensureError.message);return}
  const {data,error}=await db.from("roleplay_turn").update({active_agent:profile.name,updated_at:new Date().toISOString()}).eq("room_id",roomId).is("active_agent",null).select().maybeSingle();
- if(error){note("No se pudo tomar el turno: "+error.message);return}
- if(!data){note("Esta conversación ya tiene un agente asignado. Cada roleplay admite un agente responsable.");await loadTurn();return}
+ if(error){note("No se pudo tomar el turno. Revisá los permisos de UPDATE en roleplay_turn en Supabase. "+error.message);return}
+ if(!data){await loadTurn();if(window.activeAgent===profile.name){hasTurn=true;note("Ya estás asignado/a a esta conversación.");await loadTurn();return}note("Esta conversación ya tiene un agente asignado: "+(window.activeAgent||"otro agente")+".");return}
  hasTurn=true;note("");await loadTurn();
 };
 async function sendMessage(){
